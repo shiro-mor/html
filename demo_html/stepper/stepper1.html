@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+	
+</head>
+<body>
+    
+      
+  <script src="https://unpkg.com/gojs/release/go.js"></script>
+  <div id="diagram" style="width: 400px; height: 300px; border: 1px solid #ccc;"></div>
+  
+  <script>
+    const $ = go.GraphObject.make;
+    const diagram = $(go.Diagram, "diagram");
+  
+    diagram.nodeTemplate = $(
+      go.Node, "Auto",
+      $(go.Shape, "Circle", { width: 60, height: 60, fill: "lightblue" }),
+      $(go.TextBlock, { margin: 5 }, new go.Binding("text", "name"))
+    );
+  
+    diagram.model = new go.GraphLinksModel(
+      [
+        { key: 1, name: "Step 1" },
+        { key: 2, name: "Step 2" },
+        { key: 3, name: "Step 3" }
+      ],
+      [
+        { from: 1, to: 2 },
+        { from: 2, to: 3 },
+        { from: 3, to: 1 }
+      ]
+    );
+  </script>
+  
+      
+</body>
+</html>

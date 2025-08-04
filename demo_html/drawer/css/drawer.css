@@ -1,0 +1,105 @@
+/* 控制按钮样式 */
+.drawer-toggle-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    z-index: 1000;
+}
+
+/* 抽屉基础样式 */
+.drawer {
+    /* display: none; */
+    position: fixed;
+    background: #fff;
+    /* opacity: 0; */
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    z-index: 1002;
+    overflow: hidden;
+}
+
+/* 右侧位置 */
+.drawer-right {
+    top: 0;
+    right: -2000px;
+    height: 100%;
+}
+
+.drawer.active {
+    /* opacity: 1; */
+    /* right: 0; */
+    z-index: 1002;
+}
+
+/* 抽屉内容 */
+.drawer-content {
+    padding: 4px;
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+.drawer-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.drawer-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* 遮罩层 */
+.drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 1001;
+}
+
+.drawer-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 加载状态和错误提示 */
+.drawer-loading,
+.drawer-error {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+.drawer-error {
+    color: #e74c3c;
+}
+
+/* 内容区域的关闭按钮 */
+.drawer-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 1;
+}

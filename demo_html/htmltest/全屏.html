@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>全屏事件监控</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/screenfull@5.1.0/dist/screenfull.min.js"></script>
+</head>
+<body>
+    <p>点击按钮进入/退出全屏</p>
+    <button id="toggle-fullscreen">切换全屏</button>
+    <p id="fullscreen-status">当前状态：非全屏</p>
+</body>
+<script>
+    $(document).ready(function () {
+        // 监听全屏切换按钮点击事件
+        $("#toggle-fullscreen").click(function () {
+            if (screenfull.isEnabled) {
+                screenfull.toggle();
+            }
+        });
+
+        // 监听全屏状态变化事件
+        if (screenfull.isEnabled) {
+            screenfull.on("change", function () {
+                if (screenfull.isFullscreen) {
+                    $("#fullscreen-status").text("当前状态：全屏");
+                } else {
+                    $("#fullscreen-status").text("当前状态：非全屏");
+                }
+            });
+        } else {
+            alert("您的浏览器不支持全屏功能！");
+        }
+    });
+</script>
+</html>

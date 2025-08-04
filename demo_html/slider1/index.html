@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>滑块进度插件，条纯js实现</title>
+    <link rel="stylesheet" href="css/progressJS.css" />
+    <style>
+      .box {
+        margin: 0 20px;
+      }
+      .progress {
+        margin: 0 auto;
+      }
+      h3 {
+        margin: 30px 0;
+      }
+      .progress2 {
+        margin: 0 20px;
+        height: 100px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <h3>仿网易云音乐进度条</h3>
+      <div class="progress"></div>
+      <h3>垂直滑块</h3>
+      <div class="progress2"></div>
+      <h3>禁用</h3>
+      <div class="progress3"></div>
+    </div>
+    <script src="js/progressJS1.js"></script>
+    <script>
+      var timeID
+      var pro = new Progress('.progress', {
+        min:0,
+        max:2000,
+        val: 1000, //初始值 取值范围：0-100
+        size: 4, //控件大小默认值为10，可结合css自行修改样式
+        precision: 0, //val精度配置，默认保留0位小数,最多配位4位
+        drag: true, //默认开启拖拽，关闭设为false，不配置默认为true
+        direction: 'horizontal', //方向 默认水平 vertical 垂直
+
+        /*tip数值提示
+         tip:true开启
+         tip:false关闭，默认不设为关闭
+         配置对象时tip默认开启
+         tip: {
+          trigger: 'show', //一直显示;'hover'：'hover':tip鼠标hover显示，默认为'show'
+          align: 'bottom'//显示位置,默认为'top',  可设置'top,bottom,left,right'
+         }
+        */
+        tip: {
+          trigger: 'hover', //
+          align: 'bottom'
+        },
+        //获取val回调方法
+        getVal: function(el) {
+          // console.log(el) //这个进度条对象
+          console.log(el.val)
+        }
+      })
+
+      pro.onLoad(true)
+
+      /*
+      动态更新val方法
+       var pro = new Progress()
+        pro.updateVal(val)
+      */
+
+      // pro.onLoad(true) //true  开启LoadIng  false 关闭loading
+
+      //模拟音视频时间轴更新
+      // var i = 0
+      // timeID = setInterval(function() {
+      //   i += 0.1
+      //   pro.updateVal(i)
+      //   console.log(pro.val)
+      //   if (i >= 100) {
+      //     clearInterval(timeID)
+      //   }
+      // }, 15)
+      //垂直显示
+      new Progress('.progress2', {
+        val: 0,
+        size: 20,
+        precision: 2,
+        direction: 'vertical', //方向 默认水平 vertical 垂直
+        tip: {
+          trigger: 'hover',
+          align: 'left'
+        },
+        //loading: true,
+        getVal: function(el) {
+          console.log(el.val)
+        }
+      })
+
+      //禁用拖拽
+      new Progress('.progress3', {
+        drag: false,
+        tip: false
+      })
+    </script>
+  </body>
+</html>

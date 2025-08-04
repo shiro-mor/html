@@ -1,0 +1,38 @@
+<!-- 在 Spring Boot 的 resources/templates/flow.html 中 -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>闭环步骤示例</title>
+    <script src="https://cdn.jsdelivr.net/npm/step-js@1.0.0/dist/step.min.js"></script>
+    <style>
+        .step { display: none; padding: 20px; border: 1px solid #ddd; margin: 10px; }
+        .active { display: block; }
+    </style>
+</head>
+<body>
+    <div id="step-container">
+        <div class="step" data-title="Step 1">第一步：输入信息</div>
+        <div class="step" data-title="Step 2">第二步：验证数据</div>
+        <div class="step" data-title="Step 3">第三步：完成（回到第一步）</div>
+    </div>
+    <button id="next-btn">下一步</button>
+
+    <script>
+        const stepper = new Step({
+            container: "#step-container",
+            onSubmit: () => {
+                alert("流程完成，回到第一步！");
+                stepper.show(0); // 手动回到第一步形成闭环
+            }
+        });
+
+        document.getElementById("next-btn").addEventListener("click", () => {
+            if (stepper.currentStep === 2) {
+                stepper.submit(); // 触发闭环
+            } else {
+                stepper.next();
+            }
+        });
+    </script>
+</body>
+</html>

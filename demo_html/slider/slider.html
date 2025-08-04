@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jSlider - jQuery滑动条插件</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .demo-container {
+            margin: 40px 0;
+        }
+        .demo-controls {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>jSlider - jQuery滑动条插件</h1>
+    <p>一个类似Layui风格的滑动选择器插件</p>
+    
+    <div class="demo-container">
+        <h3>基础使用</h3>
+        <div id="slider1"></div>
+        <div>当前值: <span id="sliderValue1">50</span></div>
+    </div>
+    
+    <div class="demo-container">
+        <h3>自定义配置</h3>
+        <div id="slider2"></div>
+        <div>当前值: <span id="sliderValue2">25</span></div>
+    </div>
+    
+    <div class="demo-controls">
+        <button id="setBtn1">设置slider1值为80</button>
+        <button id="getBtn1">获取slider1值</button>
+        <button id="toggleBtn1">禁用/启用slider1</button>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="slider.js"></script>
+    <script>
+        $(function() {
+            // 基本用法
+            $('#slider1').jSlider({
+                onChange: function(value) {
+                    $('#sliderValue1').text(value);
+                }
+            });
+            
+            // 自定义配置
+            $('#slider2').jSlider({
+                min: 10,
+                max: 50,
+                value: 25,
+                step: 5,
+                theme: '#FF5722',
+                onChange: function(value) {
+                    $('#sliderValue2').text(value);
+                }
+            });
+            
+            // 控制按钮
+            $('#setBtn1').click(function() {
+                $('#slider1').data('jSlider').setValue(80);
+            });
+            
+            $('#getBtn1').click(function() {
+                alert('当前值: ' + $('#slider1').data('jSlider').getValue());
+            });
+            
+            $('#toggleBtn1').click(function() {
+                const slider = $('#slider1').data('jSlider');
+                if (slider.getValue() !== undefined) {
+                    if ($(this).text().includes('禁用')) {
+                        slider.disable();
+                        $(this).text('启用slider1');
+                    } else {
+                        slider.enable();
+                        $(this).text('禁用slider1');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

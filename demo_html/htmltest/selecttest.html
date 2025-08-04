@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.8.3/dist/css/layui.css">
+    <style>
+        /* 可选：自定义刻度样式 */
+        .layui-slider-piecewise-item {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="slider"></div>
+    <script src="https://cdn.jsdelivr.net/npm/layui@2.8.3/dist/layui.js"></script>
+    <script>
+        layui.use('slider', function(){
+            var slider = layui.slider;
+            
+            slider.render({
+                elem: '#slider',
+                min: 0,
+                max: 100,
+                value: 50,
+                step: 20,            // 步长20
+                showstep: true,      // 显示刻度线
+                piecewise: true,     // 启用分段显示
+                marks: {             // 自定义关键点
+                    0: 'Start',
+                    50: '50%',
+                    100: 'End'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

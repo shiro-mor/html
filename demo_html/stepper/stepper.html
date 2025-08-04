@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<style>
+        .node {
+          width: 80px; height: 80px; 
+          border: 2px solid #3498db;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: absolute;
+        }
+        #step1 { top: 70px; left: 100px; }
+        #step2 { top: 0px; left: 650px; }
+        #step3 { top: 140px; left: 650px; }
+      </style>
+</head>
+<body>
+    
+      
+      <div id="canvas">
+        <div id="step1" class="node">Step 1</div>
+        <div id="step2" class="node">Step 2</div>
+        <div id="step3" class="node">Step 3</div>
+      </div>
+      
+      <script src="https://cdn.jsdelivr.net/npm/jsplumb@2.15.0/dist/js/jsplumb.min.js"></script>
+      <script>
+        jsPlumb.ready(() => {
+          jsPlumb.connect({ source: "step1", target: "step2", anchors: ["Right", "Left"] });
+        //   jsPlumb.connect({ source: "step2", target: "step3", anchors: ["Right", "Left"] });
+          jsPlumb.connect({ source: "step3", target: "step1", anchors: ["Left", "Right"] });
+        });
+      </script>
+      
+</body>
+</html>

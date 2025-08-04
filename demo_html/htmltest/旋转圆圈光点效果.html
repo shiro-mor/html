@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>旋转圆圈光点效果</title>
+    <style>
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #1a1a1a;
+        }
+
+        /* 圆形轨道 */
+        .orbit {
+            width: 200px;       /* 轨道直径 */
+            height: 200px;
+            border-radius: 50%;
+            position: relative;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        /* 动态光点 */
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            animation: orbit 2s linear infinite;
+            box-shadow: 0 0 10px #ffffff;
+            
+            /* 关键修正：精确计算定位参数 */
+            top: calc(50% - 6px);  /* 垂直居中（6px是点高度的一半） */
+            left: calc(50% - 6px); /* 水平居中 */
+            transform-origin: 6px calc(100px + 6px); /* 核心修正 (轨道半径 + 点半径) */
+        }
+
+        /* 连续动画延迟 */
+        .dot:nth-child(2) { animation-delay: -1s; }
+
+        @keyframes orbit {
+            0% {
+                transform: rotate(0deg) translateX(100px) rotate(0deg); /* 100px=轨道半径 */
+                opacity: 1;
+            }
+            90% { opacity: 1; }
+            100% {
+                transform: rotate(360deg) translateX(100px) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 轨道光效增强 */
+        .orbit::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            animation: pulse 3s ease infinite;
+            box-shadow: 0 0 20px rgba(76,175,80,0.2);
+        }
+
+        @keyframes pulse {
+            50% { box-shadow: 0 0 30px rgba(76,175,80,0.4); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="orbit">
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+</body>
+</html>

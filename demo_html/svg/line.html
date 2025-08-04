@@ -1,0 +1,52 @@
+<div style="margin: 30px; width: 100%; max-width: 600px;">
+  <svg width="100%" height="220" viewBox="0 0 500 220">
+    <!-- 定义完整的U型路径 -->
+    <path id="fullUShape" 
+          d="M50 80 L100 80 A50 50 0 0 1 100 180 L50,180"               
+          stroke="#3498db" 
+          stroke-width="3" 
+          fill="none"/>
+    <!-- 沿U型路径排列的文本 -->
+    <text font-size="16" fill="#2c3e50" font-family="Arial">
+      <textPath href="#fullUShape" startOffset="10%">
+        <tspan dy="-3">这里是U型曲线上的文字</tspan>
+      </textPath>
+    </text>
+     <circle id="movingDot" r="8" fill="#e74c3c">
+      <!-- 使用CSS动画 -->
+      <animateMotion 
+        dur="5s" 
+        repeatCount="indefinite"
+        path="M50 80 L100 80 A50 50 0 0 1 100 180 L50,180"
+        rotate="auto" />
+    </circle>
+    <!-- 路径上的标记点 -->
+    <circle cx="50" cy="80" r="5" fill="#e74c3c"/>
+    <circle cx="100" cy="80" r="5" fill="#e74c3c"/>
+    <circle cx="150" cy="130" r="5" fill="#e74c3c"/>
+    <circle cx="100" cy="180" r="5" fill="#e74c3c"/>
+    <circle cx="50" cy="180" r="5" fill="#e74c3c"/>
+    <!-- 各点说明文字 -->
+    <!-- 起点 (50,80) -->
+    <text x="30" y="55" font-size="14" fill="#333">起点</text>
+    <text x="30" y="75" font-size="12" fill="#333">起点</text>
+  
+    <line x1="40" y1="80" x2="50" y2="80" stroke="#666" stroke-dasharray="3,3"/>
+    <!-- 水平线终点 (100,80) -->
+    <text x="60" y="65" font-size="12" fill="#333">水平线终点</text>
+    <line x1="80" y1="70" x2="100" y2="80" stroke="#666" stroke-dasharray="3,3"/>
+    <!-- 圆弧中心点 (100,130) -->
+    <text x="160" y="130" font-size="12" fill="#333">圆弧中心</text>
+    <line x1="150" y1="130" x2="130" y2="130" stroke="#666" stroke-dasharray="3,3"/>
+    <!-- 底部中点 (100,180) -->
+    <text x="60" y="190" font-size="12" fill="#333">圆弧底部</text>
+    <line x1="80" y1="185" x2="100" y2="180" stroke="#666" stroke-dasharray="3,3"/>
+    <!-- 终点 (50,180) -->
+    <text x="20" y="195" font-size="12" fill="#333">终点</text>
+    <line x1="40" y1="180" x2="50" y2="180" stroke="#666" stroke-dasharray="3,3"/>
+    <!-- 圆弧半径标注 -->
+    <text x="120" y="100" font-size="12" fill="#333">半径=50</text>
+    <line x1="100" y1="80" x2="150" y2="130" stroke="#999" stroke-dasharray="5,2"/>
+    <path d="M140,120 L150,130 L140,140" stroke="#999" fill="none"/>
+  </svg>
+</div>

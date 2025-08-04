@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid Background with Corner Borders</title>
+    <style>
+        .container {
+            width: 300px; /* 长方形宽度 */
+            height: 200px; /* 长方形高度 */
+            position: relative;
+            background: 
+                /* 网格背景 */
+                linear-gradient(to right, #91c2a6 1px, transparent 1px),
+                linear-gradient(to bottom, #91c2a6 1px, transparent 1px);
+            background-size: 20px 20px; /* 网格大小 */
+        }
+
+        /* 四个角的边框 */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 20px; /* 边框宽度 */
+            height: 20px; /* 边框高度 */
+            border-top: 2px solid #b5b5b5;
+            border-left: 2px solid #b5b5b5;
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px; /* 边框宽度 */
+            height: 20px; /* 边框高度 */
+            border-top: 2px solid #b5b5b5;
+            border-right: 2px solid #b5b5b5;
+        }
+
+        .container span {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 20px; /* 边框宽度 */
+            height: 20px; /* 边框高度 */
+            border-bottom: 2px solid #000;
+            border-left: 2px solid #000;
+        }
+
+        .container div {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px; /* 边框宽度 */
+            height: 20px; /* 边框高度 */
+            border-bottom: 2px solid #000;
+            border-right: 2px solid #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span></span>
+        <div></div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>优化版 jQuery Drawer 抽屉插件</title>
+    <style>
+        /* 基础样式 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        h3 {
+            margin: 15px 0 10px;
+            color: #34495e;
+        }
+        
+        button {
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        
+        hr {
+            margin: 20px 0;
+            border: 0;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 抽屉组件样式 */
+        .drawer-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .drawer-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            transition: opacity 0.3s;
+        }
+        
+        .drawer-wrapper {
+            position: absolute;
+            height: 100%;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: transform 0.3s ease-out;
+            will-change: transform;
+        }
+        
+        .drawer-right .drawer-wrapper {
+            right: 0;
+        }
+        
+        .drawer-left .drawer-wrapper {
+            left: 0;
+        }
+        
+        .drawer-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+        }
+        
+        .drawer-title {
+            font-size: 1.2em;
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .drawer-close {
+            background: transparent;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0 5px;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+        
+        .drawer-close:hover {
+            color: #e74c3c;
+        }
+        
+        .drawer-content {
+            padding: 20px;
+            height: calc(100% - 60px);
+            overflow-y: auto;
+        }
+        
+        .drawer-loading {
+            padding: 20px;
+            text-align: center;
+            color: #7f8c8d;
+        }
+        
+        .drawer-error {
+            padding: 20px;
+            color: #e74c3c;
+            background: #fdeded;
+            border-radius: 4px;
+        }
+        
+        .product-info img {
+            float: left;
+            margin-right: 15px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>优化版 jQuery Drawer 抽屉插件示例</h1>
+    
+    <h3>基本使用</h3>
+    <button id="openDefaultDrawer">打开默认抽屉</button>
+    <button id="openLeftDrawer">打开左侧抽屉</button>
+    
+    <h3>动态内容加载</h3>
+    <button id="loadUserData">加载用户数据</button>
+    <button id="loadProductData">加载产品数据</button>
+    
+    <h3>带参数的请求</h3>
+    <div>
+        <input type="text" id="searchInput" placeholder="输入搜索内容">
+        <button id="searchBtn">搜索</button>
+    </div>
+    
+    <hr>
+    <p>抽屉内容将从模拟API加载，打开开发者工具查看网络请求</p>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        (function($, window, document, undefined) {
+            'use strict';
+
+            // 增加插件版本信息
+            // $.fn.drawer.version = '2.0.0';
+            
+            // 辅助函数：生成唯一ID
+            function generateId(prefix) {
+                return prefix + '-' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            // 辅助函数：安全获取元素尺寸
+            function getElementSize(element) {
+                if (!element || !element.length) return { width: 0, height: 0 };
+                return {
+                    width: element[0].offsetWidth || 0,
+                    height: element[0].offsetHeight || 0
+                };
+            }
+
+            var Drawer = function(element, url, options) {
+                this.element = $(element);
+                this.url = url;
+                
+                // 默认配置
+                this.settings = $.extend(true, {}, $.fn.drawer.defaults, options);
+                
+                // 实例属性
+                this.drawerId = generateId('drawer');
+                this.isOpen = false;
+                this.state = 'initial'; // initial, loading, loaded, error, closed
+                this.$drawer = null;
+                this.$wrapper = null;
+                this.$content = null;
+
+                this.init();
+            };
+
+            // 默认配置
+            $.fn.drawer.defaults = {
+                data: {},
+                title: "抽屉标题",
+                placement: "right",
+                width: "300px",
+                overlay: true,
+                overlayClose: true,
+                overlayOpacity: 0.5,
+                zIndex: 1000,
+                animationSpeed: 300,
+                loadingHtml: '<div class="drawer-loading">加载中...</div>',
+                onBeforeOpen: null,
+                onOpen: null,
+                onBeforeClose: null,
+                onClose: null,
+                onLoad: null,
+                onError: null,
+                beforeSend: null,
+                ajaxOptions: {}
+            };
+
+            Drawer.prototype.init = function() {
+                this.createDrawer();
+                this.bindEvents();
+                
+                if (this.settings.autoOpen !== false) {
+                    this.open();
+                }
+            };
+
+            // 创建抽屉DOM结构
+            Drawer.prototype.createDrawer = function() {
+                var drawerHtml = `
+                    <div id="${this.drawerId}" class="drawer-container drawer-${this.settings.placement}" style="display:none">
+                        ${this.settings.overlay ? `<div class="drawer-overlay" style="opacity:${this.settings.overlayOpacity};z-index:${this.settings.zIndex}"></div>` : ''}
+                        <div class="drawer-wrapper" style="width:${this.settings.width};z-index:${this.settings.zIndex + 1}">
+                            <div class="drawer-header">
+                                <h3 class="drawer-title">${this.settings.title}</h3>
+                                <button class="drawer-close">&times;</button>
+                            </div>
+                            <div class="drawer-content">${this.settings.loadingHtml}</div>
+                        </div>
+                    </div>
+                `;
+
+                $('body').append(drawerHtml);
+                
+                this.$drawer = $('#' + this.drawerId);
+                this.$wrapper = this.$drawer.find('.drawer-wrapper');
+                this.$content = this.$drawer.find('.drawer-content');
+                
+                // 初始位置
+                var translateX = this.settings.placement === 'right' ? '100%' : '-100%';
+                this.$wrapper.css('transform', 'translateX(' + translateX + ')');
+            };
+
+            // 加载内容
+            Drawer.prototype.loadContent = function() {
+                var self = this;
+                this.state = 'loading';
+                
+                // 预置动画起始状态
+                var initTranslateX = this.settings.placement === 'right' ? '100%' : '-100%';
+                this.$content.html(this.settings.loadingHtml);
+                
+                // 模拟API请求
+                var ajaxOptions = $.extend(true, {}, {
+                    url: this.url,
+                    method: 'GET',
+                    data: this.settings.data,
+                    success: function(response) {
+                        self.state = 'loaded';
+                        self.$content.html(response);
+                        
+                        if (typeof self.settings.onLoad === 'function') {
+                            self.settings.onLoad.call(self, self.$content);
+                        }
+                    },
+                    error: function(xhr) {
+                        self.state = 'error';
+                        var errorHtml = `
+                            <div class="drawer-error">
+                                <h4>加载失败</h4>
+                                <p>${xhr.status}: ${xhr.statusText}</p>
+                            </div>
+                        `;
+                        self.$content.html(errorHtml);
+                        
+                        if (typeof self.settings.onError === 'function') {
+                            self.settings.onError.call(self, xhr);
+                        }
+                    },
+                    complete: function() {
+                        // 内容加载完成后可能需要调整布局
+                        self.adjustLayout();
+                    }
+                }, this.settings.ajaxOptions);
+                
+                // 发送前回调
+                if (typeof this.settings.beforeSend === 'function') {
+                    var shouldContinue = this.settings.beforeSend.call(this, ajaxOptions);
+                    if (shouldContinue === false) return;
+                }
+                
+                // 实际发送请求
+                $.ajax(ajaxOptions);
+            };
+
+            // 调整布局
+            Drawer.prototype.adjustLayout = function() {
+                // 确保内容区域不会超出视图
+                if (this.$wrapper && this.$content) {
+                    var wrapperSize = getElementSize(this.$wrapper);
+                    var contentSize = getElementSize(this.$content);
+                    
+                    // TODO: 根据实际需要调整内容区域的高度
+                }
+            };
+
+            // 绑定事件
+            Drawer.prototype.bindEvents = function() {
+                var self = this;
+                
+                // 关闭按钮
+                this.$drawer.find('.drawer-close').on('click', function(e) {
+                    e.stopPropagation();
+                    self.close();
+                });
+
+                // 点击遮罩层关闭
+                if (this.settings.overlay && this.settings.overlayClose) {
+                    this.$drawer.find('.drawer-overlay').on('click', function() {
+                        self.close();
+                    });
+                }
+            };
+
+            // 打开抽屉（修复重绘问题）
+            Drawer.prototype.open = function() {
+                if (this.isOpen) return;
+                
+                if (typeof this.settings.onBeforeOpen === 'function') {
+                    var shouldContinue = this.settings.onBeforeOpen.call(this);
+                    if (shouldContinue === false) return;
+                }
+                
+                this.$drawer.show();
+                
+                // 使用 requestAnimationFrame 保证动画流畅
+                requestAnimationFrame(function() {
+                    // 强制重绘 - 更安全的方式
+                    self.$wrapper[0].getBoundingClientRect();
+                    
+                    // 执行动画
+                    self.$wrapper.css('transform', 'translateX(0)');
+                    self.isOpen = true;
+                    self.state = 'opened';
+                    
+                    // 加载内容
+                    self.loadContent();
+                    
+                    if (typeof self.settings.onOpen === 'function') {
+                        self.settings.onOpen.call(self);
+                    }
+                }.bind(this));
+            };
+
+            // 关闭抽屉
+            Drawer.prototype.close = function() {
+                var self = this;
+                
+                if (!this.isOpen) return;
+                
+                if (typeof this.settings.onBeforeClose === 'function') {
+                    var shouldContinue = this.settings.onBeforeClose.call(this);
+                    if (shouldContinue === false) return;
+                }
+                
+                var translateX = this.settings.placement === 'right' ? '100%' : '-100%';
+                this.$wrapper.css('transform', 'translateX(' + translateX + ')');
+                
+                // 监听过渡结束事件
+                this.$wrapper.one('transitionend', function() {
+                    self.$drawer.hide();
+                    self.isOpen = false;
+                    self.state = 'closed';
+                    
+                    if (typeof self.settings.onClose === 'function') {
+                        self.settings.onClose.call(self);
+                    }
+                    
+                    // 如果设置了销毁选项，则移除DOM
+                    if (self.settings.destroyOnClose) {
+                        self.destroy();
+                    }
+                });
+            };
+
+            // 销毁抽屉
+            Drawer.prototype.destroy = function() {
+                this.$drawer.off().remove();
+                this.state = 'destroyed';
+            };
+
+            // 公开方法
+            $.fn.drawer = function(url, options) {
+                return this.each(function() {
+                    var $this = $(this);
+                    var data = $this.data('drawer');
+                    
+                    if (!data) {
+                        data = new Drawer(this, url, options || {});
+                        $this.data('drawer', data);
+                    }
+                    
+                    if (typeof url === 'string') {
+                        data.open();
+                    }
+                });
+            };
+
+            // 静态方法
+            $.fn.drawer.closeAll = function() {
+                $('.drawer-container').each(function() {
+                    var $drawer = $(this);
+                    var instance = $drawer.data('drawer-instance');
+                    if (instance && instance.close) {
+                        instance.close();
+                    }
+                });
+            };
+
+            // 模拟API - 简单实现（也可以使用mockjax）
+            $.mockjax && (function() {
+                $.mockjax({
+                    url: '/api/user',
+                    responseTime: 800,
+                    response: function(options) {
+                        var userId = options.data.userId || 'unknown';
+                        this.responseText = `
+                            <h3>用户信息 (ID: ${userId})</h3>
+                            <ul>
+                                <li>用户名: 用户${userId}</li>
+                                <li>邮箱: user${userId}@example.com</li>
+                                <li>注册时间: 2023-01-${userId}</li>
+                            </ul>
+                            <p>这是从API加载的用户数据，参数: ${JSON.stringify(options.data)}</p>
+                        `;
+                    }
+                });
+
+                $.mockjax({
+                    url: '/api/product',
+                    responseTime: 600,
+                    response: function(options) {
+                        var productId = options.data.id || 'unknown';
+                        this.responseText = `
+                            <div class="product-info">
+                                <h3>产品详情 (ID: ${productId})</h3>
+                                <img src="https://via.placeholder.com/150?text=Product+${productId}" style="float:left;margin-right:15px;">
+                                <p>这是产品 ${productId} 的详细信息</p>
+                                <div style="clear:both;"></div>
+                                <p>请求参数: <code>${JSON.stringify(options.data)}</code></p>
+                            </div>
+                        `;
+                    }
+                });
+
+                $.mockjax({
+                    url: '/api/search',
+                    responseTime: 700,
+                    response: function(options) {
+                        this.responseText = `
+                            <h3>搜索结果</h3>
+                            <p>查询关键字: <strong>${options.data.q || '(空)'}</strong></p>
+                            <ul>
+                                <li>结果1 - ${options.data.q} 相关</li>
+                                <li>结果2 - ${options.data.q} 相关</li>
+                                <li>结果3 - ${options.data.q} 相关</li>
+                            </ul>
+                        `;
+                    }
+                });
+            })();
+
+        })(jQuery, window, document);
+
+        // 使用示例
+        $(function() {
+            // 1. 打开默认抽屉
+            $('#openDefaultDrawer').click(function() {
+                $(this).drawer('/api/user', {
+                    data: { userId: 123 },
+                    title: '用户信息',
+                    width: '400px',
+                    onLoad: function(content) {
+                        console.log('用户数据加载完成', content);
+                    }
+                });
+            });
+
+            // 2. 打开左侧抽屉
+            $('#openLeftDrawer').click(function() {
+                $(this).drawer('/api/product', {
+                    data: { id: 'P1001', view: 'detail' },
+                    title: '产品详情',
+                    placement: 'left',
+                    width: '500px',
+                    overlayOpacity: 0.7,
+                    destroyOnClose: true,
+                    beforeSend: function(options) {
+                        console.log('准备发送请求:', options);
+                        return confirm('确定要加载产品详情吗？');
+                    },
+                    onOpen: function() {
+                        console.log('抽屉已打开');
+                    },
+                    onLoad: function(content) {
+                        content.find('img').css({
+                            'border': '2px solid #3498db',
+                            'cursor': 'pointer'
+                        }).click(function() {
+                            alert('点击了产品图片');
+                        });
+                    },
+                    onClose: function() {
+                        console.log('抽屉已关闭');
+                    }
+                });
+            });
+
+            // 3. 加载用户数据
+            $('#loadUserData').click(function() {
+                $(this).drawer('/api/user', {
+                    data: { userId: Math.floor(Math.random() * 100) + 1 },
+                    title: '随机用户资料',
+                    onClose: function() {
+                        console.log('用户资料抽屉关闭了');
+                    }
+                });
+            });
+
+            // 4. 加载产品数据
+            $('#loadProductData').click(function() {
+                var productId = 'P' + Math.floor(Math.random() * 5000);
+                $(this).drawer('/api/product', {
+                    data: { id: productId },
+                    title: '产品 ' + productId,
+                    width: '350px',
+                    zIndex: 2000
+                });
+            });
+
+            // 5. 带搜索功能的抽屉
+            $('#searchBtn').click(function() {
+                var searchText = $('#searchInput').val();
+                $(this).drawer('/api/search', {
+                    data: { q: searchText },
+                    title: '搜索结果',
+                    onLoad: function(content) {
+                        content.find('li').css('color', '#e74c3c');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

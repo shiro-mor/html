@@ -1,0 +1,34 @@
+<div id="progressBar1"></div>
+<div id="progressBar2"></div>
+
+<script src="line.js"></script>
+<script>
+  // 基本用法
+  const pd1 = new ProgressDragger({
+    container: '#progressBar1',
+    initialValue: 40,
+    onValueChange: function(value) {
+      console.log('Progress 1 changed to:', value);
+    }
+  });
+
+  // 自定义配置
+  const pd2 = new ProgressDragger({
+    container: document.getElementById('progressBar2'),
+    values: [10, 30, 50, 70, 90],  // 自定义值
+    width: '500px',
+    height: '80px',
+    showCurrentValue: false
+  });
+
+  // 通过事件监听变化
+  document.getElementById('progressBar2').addEventListener('pd-value-change', function(e) {
+    console.log('Progress 2 changed (via event):', e.detail.value);
+  });
+
+  // 程序设置值
+  pd1.setValue(60);
+
+  // 获取当前值
+  console.log('Current value:', pd1.getValue());
+</script>
